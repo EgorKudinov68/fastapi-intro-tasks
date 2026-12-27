@@ -9,5 +9,38 @@ product_list = []
 product_id_counter = 1
 
 # BEGIN (write your solution here)
+class ProductCreate(BaseModel):
+    name: str = Field(..., min_length=1)
+    price: float = Field(..., gt=0)
+    quantity: int = Field(..., ge=0)
 
+
+class Product(ProductCreate):
+    id: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+@app.post("/product", status_code=status.HTTP_201_CREATED)
+def create_product(product: ProductCreate):
+    global product_id_counter
+
+    new_product = Product(
+        id=product_id_counter,
+        name=product.name,
+        price=product.price,
+        quantity=product.quantity,
+    )
+    product_list.append(new_product)
+    product_id_counter += 1
+
+    return {
+        "message": "Product added successfully",
+        "product": new_product,
+    }
+
+
+@app.get("/products")
+def get_products():
+    return {"products": product_list}
 # END
